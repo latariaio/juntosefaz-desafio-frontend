@@ -70,6 +70,8 @@ async function run(action: () => Promise<unknown>) {
 const retryPayment = () =>
   run(async () => {
     discardPaymentKey(props.id)
+    // esquece o Pix recusado: se a resposta se perder, o refresh busca o novo com a mesma chave
+    payment.value = undefined
     payment.value = await api.createPayment(props.id, paymentKey(props.id))
   })
 
