@@ -2,8 +2,8 @@
 import { beforeEach, expect, test } from 'vitest'
 import { addToCart, cartItems, cartTotal, clearCart, removeFromCart, syncCart } from './cart'
 
-const ebook = { id: '1', slug: 'ebook-node', name: 'E-book', description: '', price_cents: 3990 }
-const curso = { id: '2', slug: 'curso-sql', name: 'Curso', description: '', price_cents: 8990 }
+const ebook = { id: '1', slug: 'ebook-node', name: 'E-book', description: '', price_cents: 3990, category: 'E-books' }
+const curso = { id: '2', slug: 'curso-sql', name: 'Curso', description: '', price_cents: 8990, category: 'E-books' }
 
 beforeEach(() => clearCart())
 

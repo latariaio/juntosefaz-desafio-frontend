@@ -13,7 +13,7 @@ vi.mock('@/lib/api', async (original) => ({
   api: { listProducts: vi.fn(), createOrder: vi.fn() },
 }))
 
-const ebook = { id: '1', slug: 'ebook-node', name: 'E-book', description: '', price_cents: 3990 }
+const ebook = { id: '1', slug: 'ebook-node', name: 'E-book', description: '', price_cents: 3990, category: 'E-books' }
 
 async function open() {
   const screen = mount(CheckoutView, { attachTo: document.body, global: { stubs: { RouterLink: RouterLinkStub } } })

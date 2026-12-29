@@ -37,7 +37,7 @@ onMounted(async () => {
 <template>
   <nav class="mb-4 text-sm text-muted-foreground" aria-label="Você está em">
     <RouterLink to="/" class="hover:underline">Produtos</RouterLink>
-    <template v-if="product"> / {{ productExtra(product.slug).category }}</template>
+    <template v-if="product"> / {{ product.category }}</template>
   </nav>
 
   <ErrorAlert v-if="error" :message="error" />

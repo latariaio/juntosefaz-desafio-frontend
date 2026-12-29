@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import ProductCard from '@/components/shop/ProductCard.vue'
@@ -7,7 +7,6 @@ import ProductCover from '@/components/shop/ProductCover.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
-import { filterProducts, productExtra } from '@/lib/catalog'
 import type { Product } from '@/lib/types'
 
 const route = useRoute()
@@ -17,10 +16,12 @@ const products = ref<Product[]>([])
 const loading = ref(true)
 const error = ref('')
 
-const search = computed(() => String(route.query.q ?? ''))
+const search = computed(() => String(route.query.q ?? '').trim())
 const category = computed(() => String(route.query.categoria ?? ''))
-const categories = computed(() => [...new Set(products.value.map((p) => productExtra(p.slug).category))])
-const visible = computed(() => filterProducts(products.value, search.value, category.value))
+// os botões vêm da lista sem filtro
+const categories = computed(() => [...new Set(products.value.map((p) => p.category))].sort())
+const filtered = ref<Product[]>([])
+const visible = computed(() => (search.value || category.value ? filtered.value : products.value))
 
 const selectCategory = (name: string) => router.replace({ query: { ...route.query, categoria: name || undefined } })
 
@@ -37,19 +38,35 @@ function scrollToProducts() {
   section?.focus({ preventScroll: true })
 }
 
+// cada pedido ganha um número, para uma resposta atrasada não sobrescrever a mais nova
+let latest = 0
+let timer: ReturnType<typeof setTimeout> | undefined
+
 async function load() {
+  const current = ++latest
   loading.value = true
   error.value = ''
   try {
-    products.value = await api.listProducts()
+    if (!products.value.length) products.value = await api.listProducts()
+    if (search.value || category.value) {
+      const result = await api.listProducts({ search: search.value, category: category.value })
+      if (current === latest) filtered.value = result
+    }
   } catch (e) {
-    error.value = (e as Error).message
-  } finally {
-    loading.value = false
+    if (current === latest) error.value = (e as Error).message
   }
+  if (current === latest) loading.value = false
 }
 
+// espera o cliente parar de digitar antes de buscar
+watch([search, category], () => {
+  clearTimeout(timer)
+  loading.value = true
+  timer = setTimeout(load, 250)
+})
+
 onMounted(load)
+onUnmounted(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -104,7 +121,7 @@ onMounted(load)
 
     <ErrorAlert v-if="error" class="mt-6" :message="error" retry @retry="load" />
 
-    <div v-else-if="loading" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+    <div v-else-if="loading && !visible.length" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
       <Skeleton v-for="n in 8" :key="n" class="h-[28rem] w-full rounded-2xl" />
     </div>
 

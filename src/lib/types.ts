@@ -4,6 +4,7 @@ export interface Product {
   name: string
   description: string
   price_cents: number
+  category: string
 }
 
 export type OrderItem = Pick<Product, 'slug' | 'name' | 'price_cents'>

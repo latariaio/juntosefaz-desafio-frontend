@@ -2,7 +2,6 @@
 import { RouterLink } from 'vue-router'
 import AddToCartButton from '@/components/shop/AddToCartButton.vue'
 import ProductCover from '@/components/shop/ProductCover.vue'
-import { productExtra } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
 import type { Product } from '@/lib/types'
 
@@ -16,7 +15,7 @@ defineProps<{ product: Product }>()
     </RouterLink>
 
     <div class="flex flex-1 flex-col p-5">
-      <p class="text-sm text-muted-foreground">{{ productExtra(product.slug).category }}</p>
+      <p class="text-sm text-muted-foreground">{{ product.category }}</p>
       <h3 class="mt-1 text-lg leading-snug font-semibold">
         <RouterLink :to="`/produto/${product.slug}`" class="hover:underline">{{ product.name }}</RouterLink>
       </h3>

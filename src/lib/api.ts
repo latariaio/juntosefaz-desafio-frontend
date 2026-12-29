@@ -42,7 +42,10 @@ const post = <T>(path: string, data: object, headers?: Record<string, string>) =
   request<T>(path, { method: 'POST', body: JSON.stringify(data), headers })
 
 export const api = {
-  listProducts: () => request<Product[]>('/products'),
+  listProducts: (filters: { search?: string; category?: string } = {}) => {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString()
+    return request<Product[]>(`/products${query ? `?${query}` : ''}`)
+  },
   getProduct: (slug: string) => request<Product>(`/products/${encodeURIComponent(slug)}`),
   createOrder: (data: { product_slugs: string[]; customer_name: string; customer_email: string }) =>
     post<Order>('/orders', data),

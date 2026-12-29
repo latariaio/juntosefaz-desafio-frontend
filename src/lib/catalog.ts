@@ -1,21 +1,17 @@
-import type { Product } from './types'
-
-// a API não tem categoria, capa nem detalhes do produto: são dados de exemplo da vitrine
+// a API não tem capa nem detalhes do produto: são dados de exemplo da vitrine
 type Cover =
   | { type: 'book'; title: string; tag: string; color: string; bg: string }
   | { type: 'course'; title: string; lines: string[]; bg: string }
   | { type: 'screens' | 'icons' | 'sheet' | 'landing'; bg: string }
 
-type Extra = { category: string; highlights: string[]; cover: Cover }
+type Extra = { highlights: string[]; cover: Cover }
 
 const ebook = (title: string, tag: string, color: string, bg: string, highlights: string[]): Extra => ({
-  category: 'E-books',
   highlights: ['Arquivo digital para ler no computador ou no celular', ...highlights],
   cover: { type: 'book', title, tag, color, bg },
 })
 
 const course = (title: string, lines: string[], bg: string, highlights: string[]): Extra => ({
-  category: 'Cursos',
   highlights: ['Curso online, no seu ritmo', ...highlights],
   cover: { type: 'course', title, lines, bg },
 })
@@ -54,37 +50,21 @@ const extras: Record<string, Extra> = {
     'Exemplos com Vitest',
   ]),
   'templates-ui': {
-    category: 'Templates',
     highlights: ['Arquivos para baixar', 'Telas de loja', 'Telas de checkout'],
     cover: { type: 'screens', bg: '#fdeec2' },
   },
   'template-landing': {
-    category: 'Templates',
     highlights: ['Arquivos para baixar', 'Página de vendas responsiva', 'Pronta para editar'],
     cover: { type: 'landing', bg: '#fbe0d8' },
   },
   'pacote-icones': {
-    category: 'Recursos',
     highlights: ['300 ícones em SVG', 'Para usar em interfaces web'],
     cover: { type: 'icons', bg: '#e8e0f4' },
   },
   'planilha-financeira': {
-    category: 'Recursos',
     highlights: ['Controle de receitas e despesas', 'Acompanhamento de metas'],
     cover: { type: 'sheet', bg: '#dcefe6' },
   },
 }
 
-export const productExtra = (slug: string) => extras[slug] ?? { category: 'Outros', highlights: [], cover: undefined }
-
-const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-export function filterProducts(products: Product[], search = '', category = '') {
-  const term = normalize(search.trim())
-
-  return products.filter(
-    (p) =>
-      (!category || productExtra(p.slug).category === category) &&
-      normalize(`${p.name} ${p.description}`).includes(term),
-  )
-}
+export const productExtra = (slug: string) => extras[slug] ?? { highlights: [], cover: undefined }
