@@ -1,0 +1,10 @@
+{
+  // só arquivos estáticos: não há código rodando no Worker
+  "name": "juntosefaz-desafio-frontend",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./dist",
+    // recarregar /produto/... ou /pedido/... devolve o index.html para o Vue Router
+    "not_found_handling": "single-page-application"
+  }
+}
