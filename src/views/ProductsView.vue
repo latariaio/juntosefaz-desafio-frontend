@@ -100,7 +100,7 @@ onMounted(load)
       </div>
     </div>
 
-    <p class="sr-only" role="status">{{ loading ? '' : `${visible.length} produtos na lista` }}</p>
+    <p class="sr-only" role="status">{{ loading ? '' : `${visible.length} ${visible.length === 1 ? 'produto' : 'produtos'} na lista` }}</p>
 
     <ErrorAlert v-if="error" class="mt-6" :message="error" retry @retry="load" />
 
