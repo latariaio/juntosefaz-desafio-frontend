@@ -31,7 +31,10 @@ const heroCovers = [
 ]
 
 function scrollToProducts() {
-  document.getElementById('produtos')?.scrollIntoView({ behavior: 'smooth' })
+  const section = document.getElementById('produtos')
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  section?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+  section?.focus({ preventScroll: true })
 }
 
 async function load() {
@@ -75,7 +78,7 @@ onMounted(load)
     </div>
   </section>
 
-  <section id="produtos" class="scroll-mt-32">
+  <section id="produtos" tabindex="-1" class="scroll-mt-32 outline-none">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h2 class="text-2xl font-bold">{{ search ? `Resultados para "${search}"` : 'Todos os produtos' }}</h2>
 
