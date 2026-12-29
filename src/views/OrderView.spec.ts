@@ -46,6 +46,7 @@ test('mostra o Pix enquanto o pedido está pendente', async () => {
 
   expect(screen.text()).toContain('Aguardando pagamento')
   expect(screen.text()).toContain('pix-1')
+  expect(screen.text()).toContain('Este Pix é de teste')
 })
 
 test('mostra o pagamento aprovado sem gerar outro Pix', async () => {
@@ -53,6 +54,7 @@ test('mostra o pagamento aprovado sem gerar outro Pix', async () => {
   await open()
 
   expect(screen.text()).toContain('Pagamento aprovado')
+  expect(screen.text()).toContain('nenhum arquivo ou curso será enviado')
   expect(api.createPayment).not.toHaveBeenCalled()
 })
 

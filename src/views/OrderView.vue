@@ -18,7 +18,7 @@ const POLL_MS = 3000
 
 const views = {
   PENDING: { step: 2, icon: Clock, color: 'bg-amber-100 text-amber-700', title: 'Aguardando pagamento', text: 'Assim que o Pix for confirmado, esta página muda sozinha.' },
-  PAID: { step: 4, icon: CircleCheck, color: 'bg-primary/10 text-primary', title: 'Pagamento aprovado', text: 'Obrigado pela compra! Seu pedido foi confirmado.' },
+  PAID: { step: 4, icon: CircleCheck, color: 'bg-primary/10 text-primary', title: 'Pagamento aprovado', text: 'Pedido confirmado. Esta é uma demonstração: nenhum arquivo ou curso será enviado.' },
   FAILED: { step: 2, icon: CircleX, color: 'bg-destructive/10 text-destructive', title: 'Pagamento não aprovado', text: 'O pagamento foi recusado ou falhou. Você pode tentar novamente.' },
   CANCELLED: { step: 2, icon: CircleSlash, color: 'bg-muted text-muted-foreground', title: 'Pedido cancelado', text: 'Este pedido foi cancelado. Faça um novo pedido se quiser comprar.' },
 }
@@ -122,6 +122,9 @@ onUnmounted(() => {
 
                 <div>
                   <h2 class="font-semibold">Como pagar</h2>
+                  <p class="mt-2 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+                    Este Pix é de teste e não pode ser pago no banco.
+                  </p>
                   <ol class="mt-3 grid gap-3 text-sm">
                     <li v-for="(step, i) in howToPay" :key="step" class="flex gap-3">
                       <span class="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{{ i + 1 }}</span>
@@ -137,7 +140,7 @@ onUnmounted(() => {
 
               <div v-if="simulatorEnabled" class="rounded-xl border border-dashed p-4 text-sm">
                 <p class="font-semibold">Simulador (ambiente de testes)</p>
-                <p class="text-muted-foreground">Este Pix não é pagável. Escolha o resultado do pagamento:</p>
+                <p class="text-muted-foreground">Escolha o resultado do pagamento:</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                   <Button size="lg" variant="secondary" :disabled="busy" @click="simulate('approve')">Aprovar</Button>
                   <Button size="lg" variant="destructive" :disabled="busy" @click="simulate('decline')">Recusar</Button>
