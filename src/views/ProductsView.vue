@@ -80,7 +80,10 @@ onMounted(load)
 
   <section id="produtos" tabindex="-1" class="scroll-mt-32 outline-none">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold">{{ search ? `Resultados para "${search}"` : 'Todos os produtos' }}</h2>
+      <!-- sem o destaque (durante a busca), este é o título principal da página -->
+      <component :is="search ? 'h1' : 'h2'" class="font-heading text-2xl font-bold">
+        {{ search ? `Resultados para "${search}"` : 'Todos os produtos' }}
+      </component>
 
       <div class="flex flex-wrap gap-2" role="group" aria-label="Categorias">
         <button
@@ -96,6 +99,8 @@ onMounted(load)
         </button>
       </div>
     </div>
+
+    <p class="sr-only" role="status">{{ loading ? '' : `${visible.length} produtos na lista` }}</p>
 
     <ErrorAlert v-if="error" class="mt-6" :message="error" retry @retry="load" />
 

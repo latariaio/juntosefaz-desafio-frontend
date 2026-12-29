@@ -41,6 +41,7 @@ async function copyCode() {
       <Copy v-else aria-hidden="true" />
       {{ copied ? 'Código copiado' : 'Copiar código' }}
     </Button>
+    <p class="sr-only" role="status">{{ copied ? 'Código copiado' : '' }}</p>
     <p v-if="copyError" class="text-sm text-destructive" role="alert">
       Não foi possível copiar. Selecione o código e copie manualmente.
     </p>

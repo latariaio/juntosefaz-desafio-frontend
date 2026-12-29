@@ -40,7 +40,7 @@ const search = computed({
       </label>
 
       <div class="flex items-center gap-4">
-        <span class="hidden text-sm text-slate-300 sm:inline">{{ inCheckout ? 'Finalizando sua compra' : 'Ambiente de testes' }}</span>
+        <span class="text-xs text-slate-300 sm:text-sm">{{ inCheckout ? 'Finalizando sua compra' : 'Ambiente de testes' }}</span>
         <button
           type="button"
           class="relative grid size-10 place-items-center rounded-full transition-colors hover:bg-white/10"
