@@ -27,3 +27,5 @@ export interface Payment {
 }
 
 export type SimulatorAction = 'approve' | 'decline' | 'cancel'
+
+export type CardBrand = 'visa' | 'mastercard' | 'amex' | 'elo' | 'hipercard' | 'other'
