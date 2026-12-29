@@ -11,10 +11,13 @@ export class ApiError extends Error {
   }
 }
 
+// vazio: a API responde no mesmo endereço da loja (Vite e nginx repassam /api)
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_URL}/api${path}`, {
       ...init,
       headers: { 'Content-Type': 'application/json', ...init?.headers },
     })
