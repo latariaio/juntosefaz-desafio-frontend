@@ -1,0 +1,51 @@
+import type { Order, Payment, Product, SimulatorAction } from './types'
+
+export class ApiError extends Error {
+  status: number
+  fields: Record<string, string>
+
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...init?.headers },
+    })
+  } catch {
+    throw new ApiError(0, 'Sem conexão. Verifique a internet e tente novamente.')
+  }
+
+  const body = await response.json().catch(() => null)
+  if (!response.ok || !body) {
+    const errors: { field: string; message: string }[] = body?.errors ?? []
+    throw new ApiError(
+      response.status,
+      body?.message ?? 'Não foi possível falar com o servidor.',
+      Object.fromEntries(errors.map((e) => [e.field, e.message])),
+    )
+  }
+
+  return body.data as T
+}
+
+const post = <T>(path: string, data: object, headers?: Record<string, string>) =>
+  request<T>(path, { method: 'POST', body: JSON.stringify(data), headers })
+
+export const api = {
+  listProducts: () => request<Product[]>('/products'),
+  getProduct: (slug: string) => request<Product>(`/products/${encodeURIComponent(slug)}`),
+  createOrder: (data: { product_slugs: string[]; customer_name: string; customer_email: string }) =>
+    post<Order>('/orders', data),
+  getOrder: (id: string) => request<Order>(`/orders/${encodeURIComponent(id)}`),
+  createPayment: (orderId: string, idempotencyKey: string) =>
+    post<Payment>('/payments', { order_id: orderId }, { 'Idempotency-Key': idempotencyKey }),
+  simulate: (paymentId: string, action: SimulatorAction) =>
+    post<Payment>(`/simulator/payments/${encodeURIComponent(paymentId)}`, { action }),
+}
