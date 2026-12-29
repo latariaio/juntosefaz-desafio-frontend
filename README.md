@@ -4,6 +4,13 @@ Front-end do desafio Fullstack Pleno da Juntos Se Faz: loja de produtos digitais
 
 Vue 3, TypeScript, Tailwind CSS e shadcn-vue.
 
+## Loja no ar
+
+| Ambiente | Link |
+| --- | --- |
+| Produção | _ainda não publicada_ |
+| Testes | _ainda não publicado_ |
+
 ## Telas
 
 - Vitrine com busca e categorias
@@ -63,7 +70,39 @@ npm run build
 | POST | /api/payments | Gera o Pix (cabeçalho `Idempotency-Key`) |
 | POST | /api/simulator/payments/:id | Mock: `approve`, `decline` ou `cancel` |
 
-A categoria e a lista "O que você recebe" são dados de exemplo em `src/lib/catalog.ts`, porque a API não os fornece.
+A busca e as categorias vêm da API. A capa e a lista "O que você recebe" são dados de exemplo em `src/lib/catalog.ts`, porque a API não os fornece.
+
+## Publicar no Cloudflare Workers
+
+A loja é publicada como arquivos estáticos (`wrangler.jsonc`), e a API fica em outro servidor. O build gera o `_headers` com os cabeçalhos de segurança.
+
+O workflow `Deploy` roda depois que o CI da `main` passa. Enquanto a configuração abaixo não existir, ele é pulado.
+
+**No Cloudflare**
+
+1. Copie o ID da conta (Account ID).
+2. Crie um token de API com o modelo "Edit Cloudflare Workers".
+
+**No GitHub**, em Settings > Secrets and variables > Actions:
+
+| Tipo | Nome | Valor |
+| --- | --- | --- |
+| Secret | `CLOUDFLARE_API_TOKEN` | Token criado no Cloudflare |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | ID da conta |
+| Variable | `VITE_API_URL` | Endereço HTTPS da API, sem `/api` no final |
+| Variable | `VITE_ENABLE_SIMULATOR` | Opcional: `true` mostra os botões do simulador (**mock**) |
+
+**Na API**
+
+- Precisa responder em **HTTPS**: a loja publicada não consegue chamar um endereço `http://`.
+- `CORS_ORIGIN` precisa ser o endereço da loja publicada.
+
+Para conferir localmente como o Cloudflare vai servir a loja:
+
+```bash
+npm run build
+npx wrangler@4 dev
+```
 
 ## Docker
 
