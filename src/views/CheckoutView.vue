@@ -18,7 +18,7 @@ import type { Product } from '@/lib/types'
 const router = useRouter()
 
 const products = ref<Product[]>([])
-const others = computed(() => products.value.filter((p) => !inCart(p.slug)))
+const others = computed(() => products.value.filter((p) => !inCart(p.slug)).slice(0, 4))
 const errors = ref<Record<string, string>>({})
 const submitError = ref('')
 const sending = ref(false)

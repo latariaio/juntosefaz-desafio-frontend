@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { filterProducts } from './catalog'
+import { filterProducts, productExtra } from './catalog'
 
 const products = [
   { id: '1', slug: 'ebook-node', name: 'E-book: APIs com Node.js', description: 'Guia prático.', price_cents: 3990 },
@@ -14,4 +14,8 @@ test('busca ignora acento e maiúsculas', () => {
 test('filtra por categoria junto com a busca', () => {
   expect(slugs('', 'Cursos')).toEqual(['curso-sql'])
   expect(slugs('node', 'Cursos')).toEqual([])
+})
+
+test('produto sem dados extras continua aparecendo', () => {
+  expect(productExtra('novo')).toMatchObject({ category: 'Outros', highlights: [] })
 })

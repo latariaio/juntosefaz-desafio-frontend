@@ -56,7 +56,7 @@ onMounted(load)
   >
     <div>
       <h1 class="text-4xl leading-[1.05] font-bold sm:text-5xl">Aprenda, construa e publique seu próximo projeto</h1>
-      <p class="mt-4 max-w-md text-slate-300">E-book, curso e templates para quem programa. Você paga com Pix, à vista.</p>
+      <p class="mt-4 max-w-md text-slate-300">E-books, cursos e templates para quem programa. Você paga com Pix, à vista.</p>
       <Button size="lg" class="mt-6 h-12 bg-highlight px-7 text-base text-brand hover:bg-highlight/90" @click="scrollToProducts">
         Ver produtos
       </Button>
@@ -96,15 +96,15 @@ onMounted(load)
 
     <ErrorAlert v-if="error" class="mt-6" :message="error" retry @retry="load" />
 
-    <div v-else-if="loading" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-      <Skeleton v-for="n in 3" :key="n" class="h-[28rem] w-full rounded-2xl" />
+    <div v-else-if="loading" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+      <Skeleton v-for="n in 8" :key="n" class="h-[28rem] w-full rounded-2xl" />
     </div>
 
     <p v-else-if="!visible.length" class="mt-6 rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
       {{ products.length ? 'Nada encontrado. Tente outro termo ou categoria.' : 'Nenhum produto disponível no momento.' }}
     </p>
 
-    <TransitionGroup v-else name="grid" tag="div" class="relative mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <TransitionGroup v-else name="grid" tag="div" class="relative mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       <ProductCard v-for="product in visible" :key="product.id" :product="product" />
     </TransitionGroup>
   </section>
