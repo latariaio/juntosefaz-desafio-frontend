@@ -23,7 +23,7 @@ defineProps<{ product: Product }>()
 
       <div class="mt-auto pt-5">
         <p class="font-heading text-2xl font-bold tabular-nums">{{ formatPrice(product.price_cents) }}</p>
-        <p class="text-sm text-primary">à vista no Pix</p>
+        <p class="text-sm text-primary">à vista, Pix ou cartão</p>
         <AddToCartButton :product="product" class="mt-3 h-11 w-full text-base" />
       </div>
     </div>

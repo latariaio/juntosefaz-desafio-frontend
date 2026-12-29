@@ -76,7 +76,7 @@ onUnmounted(() => clearTimeout(timer))
   >
     <div>
       <h1 class="text-4xl leading-[1.05] font-bold sm:text-5xl">Aprenda, construa e publique seu próximo projeto</h1>
-      <p class="mt-4 max-w-md text-slate-300">E-books, cursos e templates para quem programa. Você paga com Pix, à vista.</p>
+      <p class="mt-4 max-w-md text-slate-300">E-books, cursos e templates para quem programa. Você paga à vista, com Pix ou cartão.</p>
       <Button size="lg" class="mt-6 h-12 bg-highlight px-7 text-base text-brand hover:bg-highlight/90" @click="scrollToProducts">
         Ver produtos
       </Button>

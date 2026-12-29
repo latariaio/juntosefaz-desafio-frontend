@@ -7,7 +7,7 @@
       </div>
       <div>
         <p class="font-semibold text-white">Pagamento</p>
-        <p class="mt-2">Somente Pix, à vista.</p>
+        <p class="mt-2">Pix, cartão de crédito ou débito, à vista.</p>
       </div>
       <div>
         <p class="font-semibold text-white">Aviso</p>

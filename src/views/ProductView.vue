@@ -50,7 +50,7 @@ onMounted(async () => {
       <h1 class="text-3xl leading-tight font-bold">{{ product.name }}</h1>
       <p class="mt-2 text-muted-foreground">{{ product.description }}</p>
       <p class="mt-6 font-heading text-4xl font-bold tabular-nums">{{ formatPrice(product.price_cents) }}</p>
-      <p class="text-sm text-primary">à vista no Pix</p>
+      <p class="text-sm text-primary">à vista, Pix ou cartão</p>
       <Button size="lg" class="mt-5 h-12 w-full text-base" @click="buyNow">Comprar agora</Button>
       <AddToCartButton :product="product" variant="outline" class="mt-3 h-12 w-full text-base" />
     </div>
