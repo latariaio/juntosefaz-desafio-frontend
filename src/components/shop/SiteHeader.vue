@@ -35,7 +35,7 @@ const search = computed({
           v-model="search"
           type="search"
           placeholder="Buscar e-books, cursos e templates"
-          class="h-10 w-full rounded-full bg-white pr-4 pl-9 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-highlight"
+          class="h-10 w-full rounded-full bg-white pr-4 pl-9 text-sm text-foreground outline-none placeholder:text-slate-600 focus-visible:ring-3 focus-visible:ring-highlight"
         />
       </label>
 
