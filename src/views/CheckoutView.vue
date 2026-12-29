@@ -102,13 +102,13 @@ async function submit() {
       <section v-if="others.length" class="rounded-2xl border bg-card p-5 sm:p-8">
         <h2 class="text-xl font-bold">Adicione mais ao pedido</h2>
         <ul class="mt-4 grid gap-4">
-          <li v-for="product in others" :key="product.slug" class="flex flex-wrap items-center gap-4">
-            <ProductCover :slug="product.slug" class="w-24 shrink-0 rounded-lg" />
+          <li v-for="product in others" :key="product.slug" class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr_auto]">
+            <ProductCover :slug="product.slug" class="w-24 rounded-lg" />
             <div class="min-w-0 flex-1">
               <p class="font-medium">{{ product.name }}</p>
               <p class="text-sm tabular-nums">{{ formatPrice(product.price_cents) }}</p>
             </div>
-            <Button variant="outline" size="lg" :aria-label="`Adicionar ${product.name}`" @click="addToCart(product)">
+            <Button variant="outline" size="lg" class="col-start-2 justify-self-start sm:col-start-auto" :aria-label="`Adicionar ${product.name}`" @click="addToCart(product)">
               <Plus aria-hidden="true" /> Adicionar
             </Button>
           </li>
