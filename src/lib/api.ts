@@ -1,4 +1,4 @@
-import type { Order, Payment, Product, SimulatorAction } from './types'
+import type { Order, Payment, PaymentChoice, Product, SimulatorAction } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -50,8 +50,8 @@ export const api = {
   createOrder: (data: { product_slugs: string[]; customer_name: string; customer_email: string }) =>
     post<Order>('/orders', data),
   getOrder: (id: string) => request<Order>(`/orders/${encodeURIComponent(id)}`),
-  createPayment: (orderId: string, idempotencyKey: string) =>
-    post<Payment>('/payments', { order_id: orderId }, { 'Idempotency-Key': idempotencyKey }),
+  createPayment: (orderId: string, idempotencyKey: string, choice: PaymentChoice) =>
+    post<Payment>('/payments', { order_id: orderId, ...choice }, { 'Idempotency-Key': idempotencyKey }),
   simulate: (paymentId: string, action: SimulatorAction) =>
     post<Payment>(`/simulator/payments/${encodeURIComponent(paymentId)}`, { action }),
 }

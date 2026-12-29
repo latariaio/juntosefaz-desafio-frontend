@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test } from 'vitest'
-import { discardPaymentKey, paymentKey, validateCheckout } from './checkout'
+import { discardAttempt, newAttempt, savedAttempt, validateCheckout } from './checkout'
 
 beforeEach(() => sessionStorage.clear())
 
@@ -12,10 +12,11 @@ test('aceita dados válidos', () => {
   expect(validateCheckout('Maria Teste', 'maria@example.com')).toEqual({})
 })
 
-test('reaproveita a chave de pagamento até ela ser descartada', () => {
-  const key = paymentKey('pedido-1')
+test('guarda a chave junto com a forma escolhida, para repetir a mesma chamada', () => {
+  const attempt = newAttempt('pedido-1', { method: 'CREDIT_CARD', card: { brand: 'visa', last4: '1111' } })
 
-  expect(paymentKey('pedido-1')).toBe(key)
-  discardPaymentKey('pedido-1')
-  expect(paymentKey('pedido-1')).not.toBe(key)
+  expect(savedAttempt('pedido-1')).toEqual(attempt)
+  expect(newAttempt('pedido-1', { method: 'PIX' }).key).not.toBe(attempt.key)
+  discardAttempt('pedido-1')
+  expect(savedAttempt('pedido-1')).toBeUndefined()
 })

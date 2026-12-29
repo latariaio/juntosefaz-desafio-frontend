@@ -22,10 +22,20 @@ export interface Payment {
   order_id: string
   status: 'PENDING' | 'APPROVED' | 'DECLINED' | 'FAILED' | 'CANCELLED'
   amount_cents: number
-  pix_code: string
+  method: PaymentMethod
+  // só o Pix tem código
+  pix_code: string | null
+  card_brand: CardBrand | null
+  card_last4: string | null
   created_at: string
 }
 
-export type SimulatorAction = 'approve' | 'decline' | 'cancel'
-
+export type PaymentMethod = 'PIX' | 'CREDIT_CARD' | 'DEBIT_CARD'
 export type CardBrand = 'visa' | 'mastercard' | 'amex' | 'elo' | 'hipercard' | 'other'
+
+export interface PaymentChoice {
+  method: PaymentMethod
+  card?: { brand: CardBrand; last4: string }
+}
+
+export type SimulatorAction = 'approve' | 'decline' | 'cancel'

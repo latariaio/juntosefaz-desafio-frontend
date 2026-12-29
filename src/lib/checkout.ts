@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import type { PaymentChoice } from './types'
 
 // fica fora da tela para o que foi digitado não se perder ao voltar à vitrine
 export const customer = reactive({ customer_name: '', customer_email: '' })
@@ -13,14 +14,25 @@ export function validateCheckout(name: string, email: string) {
   return errors
 }
 
-// a mesma chave é reaproveitada ao recarregar a página, evitando cobrança duplicada
-export function paymentKey(orderId: string) {
-  const storageKey = `payment-key:${orderId}`
-  const key = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
-  sessionStorage.setItem(storageKey, key)
-
-  return key
+interface PaymentAttempt {
+  key: string
+  choice: PaymentChoice
 }
 
-// usada quando o cliente tenta pagar de novo depois de uma recusa
-export const discardPaymentKey = (orderId: string) => sessionStorage.removeItem(`payment-key:${orderId}`)
+const attemptKey = (orderId: string) => `payment:${orderId}`
+
+// a forma escolhida e a chave ficam juntas: ao recarregar a página a chamada é repetida igual,
+// sem cobrar de novo
+export function savedAttempt(orderId: string): PaymentAttempt | undefined {
+  return JSON.parse(sessionStorage.getItem(attemptKey(orderId)) ?? 'null') ?? undefined
+}
+
+// escolher de novo gera uma chave nova (a API recusa a mesma chave com outra forma)
+export function newAttempt(orderId: string, choice: PaymentChoice): PaymentAttempt {
+  const attempt = { key: crypto.randomUUID(), choice }
+  sessionStorage.setItem(attemptKey(orderId), JSON.stringify(attempt))
+
+  return attempt
+}
+
+export const discardAttempt = (orderId: string) => sessionStorage.removeItem(attemptKey(orderId))
