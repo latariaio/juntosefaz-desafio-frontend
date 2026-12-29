@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import OrderView from './OrderView.vue'
 import { api, ApiError } from '@/lib/api'
-import type { Order, Payment } from '@/lib/types'
+import { newAttempt } from '@/lib/checkout'
+import type { Order, Payment, PaymentChoice } from '@/lib/types'
 
 vi.mock('qrcode', () => ({ toDataURL: () => Promise.resolve('data:image/png;base64,') }))
 vi.mock('@/lib/api', async (original) => ({
@@ -135,4 +136,116 @@ test('explica quando o pagamento anterior ainda está em andamento', async () =>
   await click('Gerar Pix')
 
   expect(screen.text()).toContain('ainda está sendo processado')
+})
+
+const methods = ['CREDIT_CARD', 'DEBIT_CARD'] as const
+const actions = ['Aprovar', 'Recusar', 'Cancelar']
+
+function expectCardOnly() {
+  expect(screen.text()).toContain('Visa final 1111')
+  for (const action of actions) expect(screen.findAll('button').map((b) => b.text())).toContain(action)
+  expectNoPix()
+}
+
+function expectNoPix() {
+  expect(screen.find('img[alt="QR Code do Pix"]').exists()).toBe(false)
+  expect(screen.text()).not.toContain('Como pagar')
+  expect(screen.text()).not.toContain('copia e cola')
+}
+
+describe.each(methods)('%s nunca mostra o Pix', (method) => {
+  const paid = { ...card, method }
+  const choice = { method, card: { brand: 'visa', last4: '1111' } }
+
+  async function fillAndPay() {
+    await screen.find(`input[value="${method}"]`).setValue()
+    await click('Preencher com cartão fictício')
+    await screen.find('form').trigger('submit')
+    await flushPromises()
+  }
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_ENABLE_SIMULATOR', 'true')
+    vi.mocked(api.getOrder).mockResolvedValue(order('PENDING'))
+    vi.mocked(api.createPayment).mockResolvedValue(paid)
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  test('ao pagar mostra só as ações do simulador', async () => {
+    await open()
+    await fillAndPay()
+    expectCardOnly()
+  })
+
+  test('ao recarregar a página', async () => {
+    newAttempt('pedido-1', choice as PaymentChoice)
+    await open()
+    expectCardOnly()
+  })
+
+  test('ao trocar de Pix para cartão', async () => {
+    vi.mocked(api.createPayment).mockResolvedValueOnce(pix('pix-1'))
+    await open()
+    await click('Gerar Pix')
+    await click('Trocar forma de pagamento')
+    await fillAndPay()
+    expectCardOnly()
+  })
+
+  test('ao tentar de novo depois de uma recusa', async () => {
+    vi.mocked(api.getOrder).mockResolvedValueOnce(order('FAILED'))
+    await open()
+    await click('Tentar novamente')
+    await fillAndPay()
+    expectCardOnly()
+  })
+
+  test('mesmo se uma API desatualizada responder Pix', async () => {
+    vi.mocked(api.createPayment).mockResolvedValue({ id: 'velho', pix_code: 'pix-velho' } as Payment)
+    await open()
+    await fillAndPay()
+
+    expectNoPix()
+    expect(screen.text()).not.toContain('pix-velho')
+    expect(screen.text()).toContain('Não foi possível registrar o pagamento com cartão')
+  })
+})
+
+const cardButtonText = 'Preencher com cartão fictício'
+
+test('ignora a resposta atrasada de um Pix que o cliente já trocou por cartão', async () => {
+  newAttempt('pedido-1', { method: 'PIX' })
+  vi.mocked(api.getOrder).mockResolvedValue(order('PENDING'))
+  let arrive!: (payment: Payment) => void
+  vi.mocked(api.createPayment)
+    .mockReturnValueOnce(new Promise((resolve) => (arrive = resolve)))
+    .mockResolvedValue(card)
+  await open()
+  await click('Trocar forma de pagamento')
+  await payWithCard()
+
+  arrive(pix('pix-atrasado'))
+  await flushPromises()
+
+  expect(screen.text()).toContain('Visa final 1111')
+  expect(screen.text()).not.toContain('pix-atrasado')
+  expect(screen.text()).not.toContain('Como pagar')
+})
+
+test('a consulta automática não apaga o cartão que está sendo preenchido', async () => {
+  vi.useFakeTimers()
+  newAttempt('pedido-1', { method: 'PIX' })
+  vi.mocked(api.getOrder).mockResolvedValue(order('PENDING'))
+  vi.mocked(api.createPayment).mockRejectedValueOnce(new ApiError(0, 'Sem conexão.')).mockResolvedValue(pix('pix-1'))
+  await open()
+  await click('Trocar forma de pagamento')
+  await screen.find('input[value="CREDIT_CARD"]').setValue()
+  await click(cardButtonText)
+
+  await vi.advanceTimersByTimeAsync(9000)
+  await flushPromises()
+
+  expect((screen.find('#card-number').element as HTMLInputElement).value).toBe('4111 1111 1111 1111')
+  expect(screen.text()).not.toContain('pix-1')
+  vi.useRealTimers()
 })

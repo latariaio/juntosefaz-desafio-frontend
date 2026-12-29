@@ -70,6 +70,25 @@ function explain(e: unknown) {
   return (e as Error).message
 }
 
+// só aceita um pagamento da forma escolhida: uma API desatualizada responde Pix para um cartão,
+// e o cliente não pode ver QR Code nem instruções de Pix nesse caso
+async function requestPayment({ key, choice }: NonNullable<ReturnType<typeof savedAttempt>>) {
+  // resposta atrasada de uma tentativa que o cliente já trocou não mexe na tela
+  const outdated = () => savedAttempt(props.id)?.key !== key
+  let result: Payment
+  try {
+    result = await api.createPayment(props.id, key, choice)
+  } catch (e) {
+    if (outdated()) return
+    throw e
+  }
+  if (outdated()) return
+  if ((result.method ?? 'PIX') !== choice.method) {
+    throw new Error(`Não foi possível registrar o pagamento com ${methodNames[choice.method].toLowerCase()}. Tente de novo ou escolha outra forma.`)
+  }
+  payment.value = result
+}
+
 // busca o pedido e, se ainda estiver pendente, garante o pagamento escolhido e agenda nova consulta
 async function refresh() {
   clearTimeout(timer)
@@ -77,9 +96,10 @@ async function refresh() {
     order.value = await api.getOrder(props.id)
     const attempt = savedAttempt(props.id)
     if (order.value.status === 'PENDING' && !attempt) choosing.value = true
-    if (order.value.status === 'PENDING' && attempt && !payment.value) {
+    // enquanto o cliente escolhe, a consulta não mexe na forma nem no formulário
+    if (order.value.status === 'PENDING' && attempt && !payment.value && !choosing.value) {
       method.value = attempt.choice.method
-      payment.value = await api.createPayment(props.id, attempt.key, attempt.choice)
+      await requestPayment(attempt)
     }
     error.value = ''
   } catch (e) {
@@ -109,7 +129,7 @@ function pay(card?: PaymentChoice['card']) {
     // esquece o anterior: se a resposta se perder, o refresh busca o novo com a mesma chave
     payment.value = undefined
     choosing.value = false
-    payment.value = await api.createPayment(props.id, attempt.key, attempt.choice)
+    await requestPayment(attempt)
   })
 }
 
@@ -186,8 +206,8 @@ onUnmounted(() => {
           </div>
 
           <template v-else-if="order.status === 'PENDING'">
-            <Skeleton v-if="!payment" class="h-64 w-full" />
-            <template v-else>
+            <Skeleton v-if="!payment && !error" class="h-64 w-full" />
+            <template v-else-if="payment">
               <div v-if="isCard" class="rounded-xl border p-4">
                 <p class="font-semibold">{{ cardLabel(payment) }}</p>
                 <p class="text-sm text-muted-foreground">
