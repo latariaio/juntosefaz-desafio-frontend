@@ -54,7 +54,8 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
-          VITE_ENABLE_SIMULATOR: ${{ vars.VITE_ENABLE_SIMULATOR || 'false' }}
+          # demonstração: o simulador fica ligado, para dar para concluir uma compra
+          VITE_ENABLE_SIMULATOR: ${{ vars.VITE_ENABLE_SIMULATOR || 'true' }}
 
       - if: steps.config.outputs.ready
         run: npx --yes wrangler@4 deploy
