@@ -77,6 +77,14 @@ const retryPayment = () =>
 
 const simulate = (action: SimulatorAction) => run(() => api.simulate(payment.value!.id, action))
 
+// quando o resultado chega, mostra o título (no celular ele ficava fora da tela) e move o foco
+const heading = ref<HTMLElement>()
+
+function showResult() {
+  heading.value?.scrollIntoView?.({ block: 'center' })
+  heading.value?.focus({ preventScroll: true })
+}
+
 onMounted(refresh)
 onUnmounted(() => {
   active = false
@@ -91,15 +99,18 @@ onUnmounted(() => {
 
   <div v-if="order && view" class="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
     <section class="rounded-2xl border bg-card p-5 sm:p-8">
-      <Transition name="page" mode="out-in">
+      <!-- fica fora da transição para o leitor de tela perceber a mudança -->
+      <p class="sr-only" role="status">{{ view.title }}. {{ view.text }}</p>
+
+      <Transition name="page" mode="out-in" @after-enter="showResult">
         <div :key="order.status" class="grid gap-6">
           <header class="flex items-start gap-4">
             <span class="animate-pop grid size-12 shrink-0 place-items-center rounded-full" :class="view.color">
               <component :is="view.icon" class="size-6" aria-hidden="true" />
             </span>
             <div>
-              <h1 class="text-2xl font-bold">{{ view.title }}</h1>
-              <p class="text-muted-foreground" aria-live="polite">{{ view.text }}</p>
+              <h1 ref="heading" tabindex="-1" class="text-2xl font-bold outline-none">{{ view.title }}</h1>
+              <p class="text-muted-foreground">{{ view.text }}</p>
             </div>
           </header>
 
