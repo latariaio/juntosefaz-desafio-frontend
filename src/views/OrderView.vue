@@ -43,12 +43,27 @@ const choosing = ref(false)
 const showPicker = computed(() => choosing.value && (order.value?.status === 'PENDING' || order.value?.status === 'FAILED'))
 const isCard = computed(() => payment.value?.method === 'CREDIT_CARD' || payment.value?.method === 'DEBIT_CARD')
 
+// o pagamento que estava na tela deixou de valer (trocado em outra aba, por exemplo)
+const replaced = ref(false)
+const isOver = ({ status }: Payment) => status === 'CANCELLED' || status === 'DECLINED' || status === 'FAILED'
+
+function dropPayment() {
+  discardAttempt(props.id)
+  payment.value = undefined
+  choosing.value = true
+  replaced.value = true
+}
+
 const view = computed(() => {
   if (!order.value) return
   const current = views[order.value.status]
   if (order.value.status !== 'PENDING' || !choosing.value || payment.value) return current
 
-  return { ...current, title: 'Escolha como pagar', text: 'Seu pedido foi criado. Falta só o pagamento.' }
+  const text = replaced.value
+    ? 'O pagamento anterior foi cancelado ou substituído, talvez em outra aba.'
+    : 'Seu pedido foi criado. Falta só o pagamento.'
+
+  return { ...current, title: 'Escolha como pagar', text }
 })
 
 // "Pix ou cartão" até o cliente escolher
@@ -83,10 +98,23 @@ async function requestPayment({ key, choice }: NonNullable<ReturnType<typeof sav
     throw e
   }
   if (outdated()) return
+  // a mesma chave devolve a cobrança antiga, mesmo cancelada: não mostrar
+  if (isOver(result)) return dropPayment()
   if ((result.method ?? 'PIX') !== choice.method) {
     throw new Error(`Não foi possível registrar o pagamento com ${methodNames[choice.method].toLowerCase()}. Tente de novo ou escolha outra forma.`)
   }
   payment.value = result
+}
+
+// confere se o pagamento na tela ainda vale
+async function checkPayment() {
+  const shown = payment.value
+  if (!shown) return
+  const current = await api.getPayment(shown.id)
+  if (payment.value?.id !== shown.id || !isOver(current)) return
+  // pode ter sido só uma recusa que chegou entre as duas consultas
+  order.value = await api.getOrder(props.id)
+  if (order.value.status === 'PENDING') dropPayment()
 }
 
 // busca o pedido e, se ainda estiver pendente, garante o pagamento escolhido e agenda nova consulta
@@ -100,6 +128,8 @@ async function refresh() {
     if (order.value.status === 'PENDING' && attempt && !payment.value && !choosing.value) {
       method.value = attempt.choice.method
       await requestPayment(attempt)
+    } else if (order.value.status === 'PENDING') {
+      await checkPayment()
     }
     error.value = ''
   } catch (e) {
@@ -129,6 +159,7 @@ function pay(card?: PaymentChoice['card']) {
     // esquece o anterior: se a resposta se perder, o refresh busca o novo com a mesma chave
     payment.value = undefined
     choosing.value = false
+    replaced.value = false
     await requestPayment(attempt)
   })
 }

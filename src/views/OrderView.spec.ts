@@ -9,7 +9,7 @@ import type { Order, Payment, PaymentChoice } from '@/lib/types'
 vi.mock('qrcode', () => ({ toDataURL: () => Promise.resolve('data:image/png;base64,') }))
 vi.mock('@/lib/api', async (original) => ({
   ...(await original<object>()),
-  api: { getOrder: vi.fn(), createPayment: vi.fn(), simulate: vi.fn() },
+  api: { getOrder: vi.fn(), createPayment: vi.fn(), getPayment: vi.fn(), simulate: vi.fn() },
 }))
 
 const order = (status: Order['status']): Order => ({
@@ -44,6 +44,7 @@ async function payWithCard() {
 beforeEach(() => {
   vi.resetAllMocks()
   sessionStorage.clear()
+  vi.mocked(api.getPayment).mockResolvedValue({ status: 'PENDING' } as Payment)
 })
 // desmonta para parar a consulta periódica
 afterEach(() => screen.unmount())
@@ -247,5 +248,40 @@ test('a consulta automática não apaga o cartão que está sendo preenchido', a
 
   expect((screen.find('#card-number').element as HTMLInputElement).value).toBe('4111 1111 1111 1111')
   expect(screen.text()).not.toContain('pix-1')
+  vi.useRealTimers()
+})
+
+const cancelled = { ...pix('pix-trocado'), status: 'CANCELLED' } as Payment
+
+function expectReplaced() {
+  expect(screen.find('img[alt="QR Code do Pix"]').exists()).toBe(false)
+  expect(screen.text()).not.toContain('pix-trocado')
+  expect(screen.text()).not.toContain('Como pagar')
+  expect(screen.text()).toContain('cancelado ou substituído')
+  expect(screen.find('input[value="PIX"]').exists()).toBe(true)
+}
+
+test('reaberta, não mostra o Pix trocado em outra aba', async () => {
+  newAttempt('pedido-1', { method: 'PIX' })
+  vi.mocked(api.getOrder).mockResolvedValue(order('PENDING'))
+  vi.mocked(api.createPayment).mockResolvedValue(cancelled)
+  await open()
+
+  expectReplaced()
+})
+
+test('tira o QR Code quando o Pix é trocado em outra aba', async () => {
+  vi.useFakeTimers()
+  vi.mocked(api.getOrder).mockResolvedValue(order('PENDING'))
+  vi.mocked(api.createPayment).mockResolvedValue({ ...cancelled, status: 'PENDING' })
+  await open()
+  await click('Gerar Pix')
+  expect(screen.text()).toContain('pix-trocado')
+
+  vi.mocked(api.getPayment).mockResolvedValue(cancelled)
+  await vi.advanceTimersByTimeAsync(3000)
+  await flushPromises()
+
+  expectReplaced()
   vi.useRealTimers()
 })

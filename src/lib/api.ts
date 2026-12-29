@@ -52,6 +52,7 @@ export const api = {
   getOrder: (id: string) => request<Order>(`/orders/${encodeURIComponent(id)}`),
   createPayment: (orderId: string, idempotencyKey: string, choice: PaymentChoice) =>
     post<Payment>('/payments', { order_id: orderId, ...choice }, { 'Idempotency-Key': idempotencyKey }),
+  getPayment: (id: string) => request<Payment>(`/payments/${encodeURIComponent(id)}`),
   simulate: (paymentId: string, action: SimulatorAction) =>
     post<Payment>(`/simulator/payments/${encodeURIComponent(paymentId)}`, { action }),
 }
