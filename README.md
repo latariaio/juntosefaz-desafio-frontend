@@ -1,10 +1,12 @@
 # Loja Digital (front-end)
 
-Front-end do desafio Fullstack Pleno da Juntos Se Faz: loja de produtos digitais com carrinho e pagamento com Pix em ambiente de testes.
+Front-end do desafio Fullstack Pleno da Juntos Se Faz: loja de produtos digitais com carrinho e pagamento com Pix ou cartão em ambiente de testes.
 
 Vue 3, TypeScript, Tailwind CSS e shadcn-vue.
 
 ## Loja no ar
+
+A loja publicada é uma **demonstração**: nenhum valor é cobrado, nada é enviado e o simulador de pagamento fica ligado, para dar para concluir uma compra de teste.
 
 | Ambiente | Link |
 | --- | --- |
@@ -16,7 +18,8 @@ Vue 3, TypeScript, Tailwind CSS e shadcn-vue.
 - Vitrine com busca e categorias
 - Página do produto
 - Carrinho e checkout com nome e e-mail
-- Pagamento com QR Code e Pix copia e cola, atualizado sozinho até aprovar, recusar ou cancelar
+- Pagamento por Pix (QR Code e copia e cola), cartão de crédito ou débito, atualizado sozinho até aprovar, recusar ou cancelar
+- Troca da forma de pagamento e nova tentativa depois de uma recusa
 
 ## Como rodar
 
@@ -33,7 +36,11 @@ npm run dev
 
 A loja abre em `http://localhost:5173`. O Vite repassa `/api` para o backend; para outro endereço, use `API_PROXY=http://host:porta npm run dev`.
 
-`VITE_ENABLE_SIMULATOR=true` mostra os botões que aprovam, recusam ou cancelam o pagamento (**mock**, o Pix do sandbox não é pagável).
+`VITE_ENABLE_SIMULATOR=true` mostra os botões que aprovam, recusam ou cancelam o pagamento (**mock**, o Pix e o cartão do sandbox não cobram nada).
+
+### Cartão
+
+O gateway não recebe dados de cartão. O número, o nome, a validade e o CVV são validados só no navegador e não são enviados nem guardados: a API recebe a bandeira e os 4 últimos dígitos. Use o cartão fictício oferecido na tela, nunca um de verdade.
 
 ## Portas
 
@@ -67,7 +74,7 @@ npm run build
 | GET | /api/products e /api/products/:slug | Vitrine e produto |
 | POST | /api/orders | Cria o pedido com `product_slugs`, `customer_name` e `customer_email` |
 | GET | /api/orders/:id | Estado do pedido, com `items` (`slug`, `name`, `price_cents`) |
-| POST | /api/payments | Gera o Pix (cabeçalho `Idempotency-Key`) |
+| POST | /api/payments | Cria o pagamento por Pix ou cartão (cabeçalho `Idempotency-Key`) |
 | POST | /api/simulator/payments/:id | Mock: `approve`, `decline` ou `cancel` |
 
 A busca e as categorias vêm da API. A capa e a lista "O que você recebe" são dados de exemplo em `src/lib/catalog.ts`, porque a API não os fornece.
@@ -90,7 +97,7 @@ O workflow `Deploy` roda depois que o CI da `main` passa. Enquanto a configuraç
 | Secret | `CLOUDFLARE_API_TOKEN` | Token criado no Cloudflare |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | ID da conta |
 | Variable | `VITE_API_URL` | Endereço HTTPS da API, sem `/api` no final |
-| Variable | `VITE_ENABLE_SIMULATOR` | Opcional: `true` mostra os botões do simulador (**mock**) |
+| Variable | `VITE_ENABLE_SIMULATOR` | Opcional: ligado por padrão; `false` esconde os botões do simulador (**mock**) |
 
 **Na API**
 
