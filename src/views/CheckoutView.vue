@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { LoaderCircle, Plus } from '@lucide/vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CheckoutSteps from '@/components/CheckoutSteps.vue'
 import ErrorAlert from '@/components/ErrorAlert.vue'
@@ -32,10 +32,18 @@ onMounted(async () => {
   }
 })
 
+// no celular o botão fica longe do formulário: leva o cliente até o primeiro campo com erro
+async function focusFirstError() {
+  await nextTick()
+  const field = document.querySelector<HTMLInputElement>('#checkout-form [aria-invalid="true"]')
+  field?.scrollIntoView?.({ block: 'center' })
+  field?.focus({ preventScroll: true })
+}
+
 async function submit() {
   submitError.value = ''
   errors.value = validateCheckout(customer.customer_name, customer.customer_email)
-  if (Object.keys(errors.value).length) return
+  if (Object.keys(errors.value).length) return focusFirstError()
 
   sending.value = true
   try {
@@ -47,6 +55,7 @@ async function submit() {
     submitError.value = (e as Error).message
     // só libera o botão se der erro: no sucesso a tela já está saindo
     sending.value = false
+    void focusFirstError()
   }
 }
 </script>
