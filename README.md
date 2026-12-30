@@ -8,10 +8,11 @@ Vue 3, TypeScript, Tailwind CSS e shadcn-vue.
 
 A loja publicada é uma **demonstração**: nenhum valor é cobrado, nada é enviado e o simulador de pagamento fica ligado, para dar para concluir uma compra de teste.
 
-| Ambiente | Link |
+| O quê | Link |
 | --- | --- |
-| Produção | _ainda não publicada_ |
-| Testes | _ainda não publicado_ |
+| Loja | https://demo.juntosefazdesafio.mtths.com.br |
+| API | https://demo-api.juntosefazdesafio.mtths.com.br |
+| Documentação da API (Swagger) | https://demo-api.juntosefazdesafio.mtths.com.br/api/docs/ |
 
 ## Telas
 
